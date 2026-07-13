@@ -2,8 +2,61 @@ const express = require("express");
 
 const app = express();
 
-app.use("/hello", (req, res) => {
-  res.send("Hello from the hello path!!");
+// app.use("/", (req, res) => {
+//   res.send("Hello Meera");
+// });
+
+//+?*
+// app.get(/^\/ab.*cd$/, (req, res) => {
+//   res.send("Matched!");
+// });
+
+// app.get(/^\/ab*cd$/, (req, res) => {
+//   res.send("This is the abcd page");
+// });
+// app.get(/^\/ab+cd$/, (req, res) => {
+//   res.send("This is the abcd page");
+// });
+// app.get(/^\/ab?cd$/, (req, res) => {
+//   res.send("This is the abcd page");
+// });
+
+// app.get("/:name/:password", (req, res) => {
+//   res.send("This is the abcd page from name and password");
+//   console.log(req.params.name, req.params.password);
+// });
+// app.use("/Meera/admin/deletedData", (req, res) => {
+//   res.send("Deleted data");
+// });
+
+// app.get("/user", (req, res) => {
+//   res.send("This is the user page get request");
+// });
+
+// app.post("/user", (req, res) => {
+//   res.send("This is the user page for POST request");
+// });
+
+const { adminAuth, userAuth } = require("./middlewares/auth");
+app.use("/admin", adminAuth);
+app.get("/admin/profile", (req, res) => {
+  res.send("This is the admin page get request");
+});
+app.get("/admin/deleteUser", (req, res) => {
+  res.send("This is the admin page for delete user request");
+});
+
+app.use("/user", userAuth);
+app.get("/user/profile", (req, res) => {
+  res.send("all user data");
+});
+app.use("/", (err, req, res, next) => {
+  try {
+    console.log(err.message);
+    res.send("This is the error page");
+  } catch (err) {
+    res.status(500).send("Internal server error");
+  }
 });
 app.listen(7777, () => {
   console.log("Server is running on port 7777...");
