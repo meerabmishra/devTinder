@@ -1,6 +1,19 @@
 const express = require("express");
-
+const connectDb = require("./config/database");
 const app = express();
+const UserModal = require("./models/user");
+
+app.use(express.json());
+connectDb()
+  .then(() => {
+    console.log("Database connected successfully...");
+    app.listen(7777, () => {
+      console.log("Server is running on port 7777...");
+    });
+  })
+  .catch((err) => {
+    console.error("Error connecting to the database:", err);
+  });
 
 // app.use("/", (req, res) => {
 //   res.send("Hello Meera");
@@ -37,27 +50,30 @@ const app = express();
 //   res.send("This is the user page for POST request");
 // });
 
-const { adminAuth, userAuth } = require("./middlewares/auth");
-app.use("/admin", adminAuth);
-app.get("/admin/profile", (req, res) => {
-  res.send("This is the admin page get request");
-});
-app.get("/admin/deleteUser", (req, res) => {
-  res.send("This is the admin page for delete user request");
-});
+// const { adminAuth, userAuth } = require("./middlewares/auth");
+// app.use("/admin", adminAuth);
+// app.get("/admin/profile", (req, res) => {
+//   res.send("This is the admin page get request");
+// });
+// app.get("/admin/deleteUser", (req, res) => {
+//   res.send("This is the admin page for delete user request");
+// });
 
-app.use("/user", userAuth);
-app.get("/user/profile", (req, res) => {
-  res.send("all user data");
-});
-app.use("/", (err, req, res, next) => {
-  try {
-    console.log(err.message);
-    res.send("This is the error page");
-  } catch (err) {
-    res.status(500).send("Internal server error");
-  }
-});
-app.listen(7777, () => {
-  console.log("Server is running on port 7777...");
+// app.use("/user", userAuth);
+// app.get("/user/profile", (req, res) => {
+//   res.send("all user data");
+// });
+// app.use("/", (err, req, res, next) => {
+//   try {
+//     console.log(err.message);
+//     res.send("This is the error page");
+//   } catch (err) {
+//     res.status(500).send("Internal server error");
+//   }
+// });
+
+app.post("/signup", async (req, res) => {
+  const user = new UserModal(req.body);
+  await user.save();
+  res.send("User created successfully");
 });
