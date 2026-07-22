@@ -2,6 +2,7 @@ const express = require("express");
 const connectDb = require("./config/database");
 const app = express();
 const UserModal = require("./models/user");
+const { skipMiddlewareFunction } = require("mongoose");
 
 app.use(express.json());
 connectDb()
@@ -103,11 +104,29 @@ app.delete("/signup", async (req, res) => {
 });
 
 //update
-app.patch("/signup", async (req, res) => {
-  const userId = req.body.userId;
+app.patch("/signup/:userId", async (req, res) => {
+  const userId = req.params?.userId;
   const user = req.body;
 
   try {
+    const allowedUpdates = [
+      "age",
+      "skills",
+      "about",
+      "firstName",
+      "lastName",
+      "password",
+      "gender",
+    ];
+    const isAllowedUpdate = Object.keys(user).every((k) =>
+      allowedUpdates.includes(k),
+    );
+    if (!isAllowedUpdate) {
+      throw new Error("Invalid updates");
+    }
+    if (user.skills.length > 5) {
+      throw new Error("Skills should not be more than 5");
+    }
     const users = await UserModal.findByIdAndUpdate(userId, user, {
       runValidators: true,
       new: true,
