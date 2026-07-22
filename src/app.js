@@ -73,7 +73,50 @@ connectDb()
 // });
 
 app.post("/signup", async (req, res) => {
-  const user = new UserModal(req.body);
-  await user.save();
-  res.send("User created successfully");
+  try {
+    const user = new UserModal(req.body);
+    await user.save();
+    res.send("User created successfully");
+  } catch (err) {
+    console.error(err);
+    res.status(500).send("Internal server error");
+  }
+});
+app.get("/signup", async (req, res) => {
+  const emailId = req.body.id;
+  try {
+    const users = await UserModal.find({ emailId: emailId });
+    res.send(users);
+  } catch (err) {
+    res.status(500).send("Internal server error");
+  }
+});
+//delete
+app.delete("/signup", async (req, res) => {
+  const userId = req.body.userId;
+  try {
+    const users = await UserModal.deleteOne({ userId });
+    res.send("id deleted successfully");
+  } catch (err) {
+    res.status(500).send("Internal server error");
+  }
+});
+
+//update
+app.patch("/signup", async (req, res) => {
+  const userId = req.body.userId;
+  const user = req.body;
+
+  try {
+    const users = await UserModal.findByIdAndUpdate(userId, user, {
+      runValidators: true,
+      new: true,
+    });
+
+    console.log(users);
+    res.send("User updated successfully");
+  } catch (err) {
+    console.error(err);
+    res.status(500).send("Can't update user");
+  }
 });
