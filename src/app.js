@@ -1,8 +1,10 @@
 const express = require("express");
 const connectDb = require("./config/database");
+const { validateSignUpData } = require("./utils/validation");
 const app = express();
 const UserModal = require("./models/user");
 const { skipMiddlewareFunction } = require("mongoose");
+const bcrypt = require("bcrypt");
 
 app.use(express.json());
 connectDb()
@@ -75,7 +77,16 @@ connectDb()
 
 app.post("/signup", async (req, res) => {
   try {
-    const user = new UserModal(req.body);
+    validateSignUpData(req);
+    const { firstName, lastName, emailId, password } = req.body;
+    const passwordHash = await bcrypt.hash(password, 10);
+    const user = new UserModal({
+      firstName,
+      lastName,
+      emailId,
+      password: passwordHash,
+    });
+    console.log(passwordHash);
     await user.save();
     res.send("User created successfully");
   } catch (err) {
