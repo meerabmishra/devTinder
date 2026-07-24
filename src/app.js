@@ -5,8 +5,13 @@ const app = express();
 const UserModal = require("./models/user");
 const { skipMiddlewareFunction } = require("mongoose");
 const bcrypt = require("bcrypt");
+const validator = require("validator");
+const cookieParser = require("cookie-parser");
+const jwt = require("jsonwebtoken");
 
+const { userAuth } = require("./middlewares/auth");
 app.use(express.json());
+app.use(cookieParser());
 connectDb()
   .then(() => {
     console.log("Database connected successfully...");
@@ -94,6 +99,31 @@ app.post("/signup", async (req, res) => {
     res.status(500).send("Internal server error");
   }
 });
+
+app.post("/login", async (req, res) => {
+  const { emailId, password } = req.body;
+  if (!validator.isEmail(emailId)) {
+    throw new Error("incorrect email id");
+  }
+  const user = await UserModal.findOne({ emailId: emailId });
+
+  const validatePassword = await user.validatePassword(password);
+  if (validatePassword) {
+    //create jwt token
+    const token = user.getJWT();
+    console.log("token");
+    //add a token to cookies and send the response back to user
+    res.cookie("token", token);
+    res.send("login successfull");
+  } else {
+    throw new Error("password incorrect");
+  }
+});
+
+app.get("/profile", userAuth, async (req, res) => {
+  const user = req.user;
+  res.send(user);
+});
 app.get("/signup", async (req, res) => {
   const emailId = req.body.id;
   try {
@@ -101,6 +131,16 @@ app.get("/signup", async (req, res) => {
     res.send(users);
   } catch (err) {
     res.status(500).send("Internal server error");
+  }
+});
+//send connection request
+
+app.post("/sendconnectionrequest", userAuth, async (req, res) => {
+  try {
+    const user = req.user;
+    res.send(user.firstName + " has sent connection sent");
+  } catch (err) {
+    res.send(err);
   }
 });
 //delete

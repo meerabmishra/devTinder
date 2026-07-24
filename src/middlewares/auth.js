@@ -1,3 +1,8 @@
+const UserModal = require("../models/user");
+
+const jwt = require("jsonwebtoken");
+const cookieParser = require("cookie-parser");
+
 const adminAuth = (req, res, next) => {
   const authorizedUserToken = "1234567890";
   const authorizeUser = "1234567890";
@@ -8,12 +13,26 @@ const adminAuth = (req, res, next) => {
   }
 };
 
-const userAuth = (req, res, next) => {
-  const userToken = "abc";
-  if (userToken !== "abc") {
-    res.status(401).send("unauthorized user from user request");
-  } else {
+const userAuth = async (req, res, next) => {
+  try {
+    const cookies = req.cookies;
+    const { token } = cookies;
+    if (!token) {
+      throw new Error("invalid token");
+    }
+    // console.log("cookies:", cookies);
+    //validate token
+    const decodedMessage = await jwt.verify(token, "DevTinder@1998");
+    const { _id } = decodedMessage;
+    // console.log("decodedMessage", decodedMessage);
+    const user = await UserModal.findById(_id);
+    if (!user) {
+      throw new Error("user does not exist");
+    }
     next();
+    // console.log("this is my loggedin user: " + _id);
+  } catch (err) {
+    res.send("error: " + err.message);
   }
 };
 
