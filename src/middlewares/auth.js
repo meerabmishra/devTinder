@@ -17,6 +17,8 @@ const userAuth = async (req, res, next) => {
   try {
     const cookies = req.cookies;
     const { token } = cookies;
+    console.log("Token:", token);
+    console.log("Token type:", typeof token);
     if (!token) {
       throw new Error("invalid token");
     }
