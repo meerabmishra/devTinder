@@ -10,4 +10,19 @@ const validateSignUpData = (req) => {
     throw new Error("provide strong password");
   }
 };
-module.exports = { validateSignUpData };
+
+const validateEditProfileData = (req) => {
+  const allowedEditFields = [
+    "firstName",
+    "lastName",
+    "age",
+    "about",
+    "skills",
+    "emailId",
+  ];
+
+  return Object.keys(req.body).every((field) =>
+    allowedEditFields.includes(field),
+  );
+};
+module.exports = { validateSignUpData, validateEditProfileData };

@@ -31,6 +31,7 @@ const userAuth = async (req, res, next) => {
     if (!user) {
       throw new Error("user does not exist");
     }
+    req.user = user;
     next();
     // console.log("this is my loggedin user: " + _id);
   } catch (err) {
