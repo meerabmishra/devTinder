@@ -17,7 +17,13 @@ requestRouter.post(
       const fromUserId = req.user._id;
       const toUserId = req.params.toUserId;
       const status = req.params.status;
-      const allowedStatus = ["interested", "ignored"];
+      const allowedStatus = ["interested", "ignore"];
+
+      if (fromUserId.toString() === toUserId.toString()) {
+        return res.status(400).json({
+          message: "You cannot send a request to yourself",
+        });
+      }
       if (!allowedStatus.includes(status)) {
         return res
           .status(400)
@@ -52,6 +58,7 @@ requestRouter.post(
       const data = await connectionRequest.save();
       res.json({ message: "connection request sent successfully", data });
     } catch (err) {
+      console.error("SEND REQUEST ERROR:", err);
       res.status(400).send({
         error: err.message,
       });
@@ -70,7 +77,7 @@ requestRouter.post(
       if (!allowedStatus.includes(status)) {
         return res.status(400).json({ message: "status not allowed" });
       }
-      const connectionRequest = await connectionRequest.findOne({
+      const connectionRequest = await ConnectionRequest.findOne({
         _id: requestId,
         toUserId: loggedInUser._id,
         status: "interested",
@@ -81,7 +88,7 @@ requestRouter.post(
           .json({ message: "connection Request not found" });
       }
       connectionRequest.status = status;
-      const data = connectionRequest.save();
+      const data = await connectionRequest.save();
       res.json({ message: "connection request " + status, data });
     } catch (err) {
       res.status(400).send("Bad Request");

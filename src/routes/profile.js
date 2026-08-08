@@ -28,7 +28,8 @@ profileRouter.patch("/profile/edit", userAuth, async (req, res) => {
     await loggedInUser.save();
     res.send("edit was successfull");
   } catch (err) {
-    res.status(400).send("error:" + err.message);
+    console.error("EDIT PROFILE ERROR:", err);
+    res.status(400).send("error: " + err.message);
   }
 });
 

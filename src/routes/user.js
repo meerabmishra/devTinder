@@ -4,26 +4,25 @@ const { userAuth } = require("../middlewares/auth");
 const ConnectionRequest = require("../models/connectionRequest");
 const UserModal = require("../models/user");
 const userRouter = express.Router();
-const USER_SAFE_DATA = "firstName,lastName,age,gender,about,skills";
-userRouter.get("/user/request/received", userAuth, (req, res) => {
+const USER_SAFE_DATA = "firstName lastName age gender about skills photourl";
+
+userRouter.get("/user/request/received", userAuth, async (req, res) => {
   try {
     const loggedInUser = req.user;
 
-    const connectionRequest = await({
+    const connectionRequest = await ConnectionRequest.find({
       toUserId: loggedInUser._id,
       status: "interested",
     }).populate("fromUserId", USER_SAFE_DATA);
-    res
-      .json({
-        message: "data fetched successfully ",
-        data: connectionRequest,
-      })
-      .populate("fromUserId", USER_SAFE_DATA);
+
+    res.json({
+      message: "data fetched successfully",
+      data: connectionRequest,
+    });
   } catch (err) {
-    res.status(400).send("Error" + err.message);
+    res.status(400).send("Error: " + err.message);
   }
 });
-
 userRouter.get("/user/connections", userAuth, async (req, res) => {
   try {
     const loggedInUser = req.user;
@@ -34,14 +33,14 @@ userRouter.get("/user/connections", userAuth, async (req, res) => {
       ],
     })
       .populate("fromUserId", USER_SAFE_DATA)
-      .populate("ToUserId", USER_SAFE_DATA);
+      .populate("toUserId", USER_SAFE_DATA);
     const data = connectionRequests.map((row) => {
       if (row.fromUserId._id.toString() === loggedInUser._id.toString()) {
         return row.toUserId;
       }
       return row.fromUserId;
     });
-    res.json({ data: connectionRequests });
+    res.json({ data });
   } catch (err) {
     res.status(400).send({ message: err.message });
   }

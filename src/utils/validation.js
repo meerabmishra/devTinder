@@ -18,7 +18,9 @@ const validateEditProfileData = (req) => {
     "age",
     "about",
     "skills",
-    "emailId",
+
+    "gender",
+    "photourl",
   ];
 
   return Object.keys(req.body).every((field) =>

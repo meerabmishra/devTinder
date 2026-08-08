@@ -25,6 +25,11 @@ const userSchema = new mongoose.Schema(
       type: String,
       minLength: 4,
     },
+    photourl: {
+      type: String,
+      default:
+        "https://images.unsplash.com/photo-1526779259212-939e64788e3c?q=80&w=2074&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D",
+    },
     age: {
       type: Number,
       min: 18,

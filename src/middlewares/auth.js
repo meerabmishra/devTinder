@@ -20,7 +20,7 @@ const userAuth = async (req, res, next) => {
     console.log("Token:", token);
     console.log("Token type:", typeof token);
     if (!token) {
-      throw new Error("invalid token");
+      return res.status(401).send("Please login ");
     }
     // console.log("cookies:", cookies);
     //validate token
@@ -35,7 +35,7 @@ const userAuth = async (req, res, next) => {
     next();
     // console.log("this is my loggedin user: " + _id);
   } catch (err) {
-    res.send("error: " + err.message);
+    return res.status(401).send("Unauthorized: " + err.message);
   }
 };
 
