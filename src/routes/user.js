@@ -10,14 +10,21 @@ userRouter.get("/user/request/received", userAuth, async (req, res) => {
   try {
     const loggedInUser = req.user;
 
-    const connectionRequest = await ConnectionRequest.find({
+    const connectionRequests = await ConnectionRequest.find({
       toUserId: loggedInUser._id,
       status: "interested",
     }).populate("fromUserId", USER_SAFE_DATA);
 
+    const data = connectionRequests.map((request) => {
+      return {
+        ...request.fromUserId.toObject(),
+        requestId: request._id,
+      };
+    });
+
     res.json({
       message: "data fetched successfully",
-      data: connectionRequest,
+      data,
     });
   } catch (err) {
     res.status(400).send("Error: " + err.message);

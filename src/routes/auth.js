@@ -18,6 +18,11 @@ authRouter.post("/signup", async (req, res) => {
       firstName,
       lastName,
       emailId,
+      age,
+      gender,
+      about,
+      skills,
+      photourl,
       password: passwordHash,
     });
     console.log(passwordHash);
