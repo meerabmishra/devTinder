@@ -17,7 +17,7 @@ requestRouter.post(
       const fromUserId = req.user._id;
       const toUserId = req.params.toUserId;
       const status = req.params.status;
-      const allowedStatus = ["interested", "ignore"];
+      const allowedStatus = ["interested", "ignored"];
 
       if (fromUserId.toString() === toUserId.toString()) {
         return res.status(400).json({

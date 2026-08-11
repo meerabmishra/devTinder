@@ -12,7 +12,17 @@ const UserModal = require("../models/user");
 authRouter.post("/signup", async (req, res) => {
   try {
     validateSignUpData(req);
-    const { firstName, lastName, emailId, password } = req.body;
+    const {
+      firstName,
+      lastName,
+      emailId,
+      password,
+      age,
+      gender,
+      about,
+      skills,
+      photourl,
+    } = req.body;
     const passwordHash = await bcrypt.hash(password, 10);
     const user = new UserModal({
       firstName,
@@ -26,11 +36,17 @@ authRouter.post("/signup", async (req, res) => {
       password: passwordHash,
     });
     console.log(passwordHash);
-    await user.save();
-    res.send("User created successfully");
+    const savedUser = await user.save();
+    const token = savedUser.getJWT();
+    res.cookie("token", token, {
+      expires: new Date(Date.now() + 8 * 360000),
+    });
+    res.json({ message: "user created successfully", data: savedUser });
   } catch (err) {
     console.error(err);
-    res.status(500).send("Internal server error");
+    res
+      .status(500)
+      .json({ message: "Internal server error", error: err.message });
   }
 });
 
@@ -56,9 +72,11 @@ authRouter.post("/login", async (req, res) => {
 
     const token = user.getJWT();
 
-    res.cookie("token", token);
-    console.log("Generated token:", token);
-    console.log(typeof token);
+    res.cookie("token", token, {
+      expires: new Date(Date.now() + 8 * 360000),
+    });
+    // console.log("Generated token:", token);
+    // console.log(typeof token);
 
     res.status(200).send(user);
   } catch (err) {
